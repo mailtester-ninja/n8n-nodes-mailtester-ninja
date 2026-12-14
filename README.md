@@ -90,3 +90,7 @@ Built with the n8n node CLI on n8n Nodes API version 1. No runtime dependencies.
 ## License
 
 [MIT](LICENSE.md)
+
+### Audit an existing batch locally
+
+[Download the domain audit workflow](examples/domain-audit.json). Import it into n8n and run the sample, then replace the array in **Paste verification results** with your own email and code pairs. The CSV groups unique mailboxes by domain and flags conflicting verdicts. It omits addresses, although inputs can remain in n8n execution history. This workflow requires no API calls.

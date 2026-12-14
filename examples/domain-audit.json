@@ -1,0 +1,148 @@
+{
+  "name": "Audit MailTester Ninja results by domain and export a deduplicated CSV report",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Start a list audit",
+      "id": "6579bcdb-3ff1-4c50-90cc-bd82636ea177",
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {},
+      "typeVersion": 1,
+      "position": [
+        200,
+        320
+      ]
+    },
+    {
+      "name": "Paste verification results",
+      "id": "f7d67562-6ab9-4d5b-97c2-4b8f7c016b0d",
+      "type": "n8n-nodes-base.set",
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"rows\": [\n    {\n      \"email\": \"a@example.org\",\n      \"code\": \"ok\"\n    },\n    {\n      \"email\": \"a@example.org\",\n      \"code\": \"ko\"\n    },\n    {\n      \"email\": \"b@example.org\",\n      \"code\": \"ok\"\n    },\n    {\n      \"email\": \"c@example.org\",\n      \"code\": \"mb\"\n    },\n    {\n      \"email\": \"d@example.net\",\n      \"code\": \"ko\"\n    },\n    {\n      \"email\": \"e@example.net\",\n      \"code\": \"other\"\n    },\n    {\n      \"email\": \"missing\",\n      \"code\": \"ok\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "typeVersion": 3.4,
+      "position": [
+        450,
+        320
+      ]
+    },
+    {
+      "name": "Resolve duplicates and count verdicts",
+      "id": "5377ae83-5e06-4b6a-b75b-2d63c6747059",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const { rows } = $input.first().json;\nif (!Array.isArray(rows) || !rows.length) throw new Error('Provide a non-empty rows array of email and code objects.');\nconst domains = new Map();\nfor (const row of rows) {\n  const email = String(row?.email ?? '').trim();\n  const match = email.match(/^([^@\\s]+)@([a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+)$/i);\n  const domain = match ? match[2].toLowerCase() : '[malformed]';\n  if (!domains.has(domain)) domains.set(domain, { count: 0, contacts: new Map() });\n  const group = domains.get(domain);\n  group.count++;\n  if (!match) continue;\n  const previous = group.contacts.get(match[1]);\n  const code = ['ok','ko','mb'].includes(row.code) ? row.code : 'unknown';\n  group.contacts.set(match[1], previous && previous !== code ? 'conflict' : code);\n}\nreturn [...domains].map(([domain, group]) => {\n  const unique = group.contacts.size;\n  const counts = { ok: 0, ko: 0, mb: 0, unknown: 0, conflict: 0 };\n  for (const code of group.contacts.values()) counts[code]++;\n  return {json:{domain, input_rows:group.count, unique, duplicates: unique ? group.count-unique : 0,\n    ...counts, accepted_pct:unique ? Math.round(counts.ok*1000/unique)/10 : '',\n    review: unique ? unique-counts.ok : group.count}};\n});"
+      },
+      "typeVersion": 2,
+      "position": [
+        800,
+        320
+      ]
+    },
+    {
+      "name": "Download domain audit CSV",
+      "id": "3aaa4d76-3afa-417c-93bc-67bcc1b863b1",
+      "type": "n8n-nodes-base.convertToFile",
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "domain-audit.csv",
+          "headerRow": true
+        }
+      },
+      "typeVersion": 1.1,
+      "position": [
+        1050,
+        320
+      ]
+    },
+    {
+      "name": "Audit guide",
+      "id": "9f4dd997-e2a2-41c8-b96b-5ead8f99827c",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "### How it works\nEmail operations teams can audit a batch of MailTester Ninja results before importing contacts. Run manually to group addresses by domain and flag conflicting verdicts. The CSV counts each mailbox once. Review includes all unique non-accepted mailboxes and malformed rows. Acceptance does not establish consent.\n\n### Setup\n1. Run the synthetic sample. Download the file from the final node. Expect three rows including one malformed group and one conflict for example.org.\n2. In Paste verification results replace the rows array with your JSON results. Supply email and code (ok, ko or mb) per row. An empty array stops execution.\n3. Run again. No credentials or external calls are required. The report omits addresses, but input data stays in the workflow and may remain in execution history. Use authorized data and review retention settings.\n\n### Customization\nLocal parts are case sensitive. Convert internationalized domains to ASCII before running. Edit the review calculation to match your process.",
+        "color": 1,
+        "width": 440,
+        "height": 680
+      },
+      "typeVersion": 1,
+      "position": [
+        -340,
+        -80
+      ]
+    },
+    {
+      "name": "Batch inputs",
+      "id": "031e7c7f-1bef-41e8-8622-7a8a702632f7",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Load a verification batch\nUse one JSON array per run. Repeating a run generates a fresh file.",
+        "color": 7,
+        "width": 540,
+        "height": 370
+      },
+      "typeVersion": 1,
+      "position": [
+        120,
+        160
+      ]
+    },
+    {
+      "name": "Report",
+      "id": "35ed6e3a-bfde-442a-9b68-ff1fb2e24303",
+      "type": "n8n-nodes-base.stickyNote",
+      "parameters": {
+        "content": "## Compare domain quality\nConflicting outcomes go to review. The acceptance rate uses unique mailboxes, excluding malformed input.",
+        "color": 7,
+        "width": 560,
+        "height": 370
+      },
+      "typeVersion": 1,
+      "position": [
+        710,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "Start a list audit": {
+      "main": [
+        [
+          {
+            "node": "Paste verification results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste verification results": {
+      "main": [
+        [
+          {
+            "node": "Resolve duplicates and count verdicts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve duplicates and count verdicts": {
+      "main": [
+        [
+          {
+            "node": "Download domain audit CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
