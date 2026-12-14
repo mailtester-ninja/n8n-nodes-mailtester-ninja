@@ -1,0 +1,110 @@
+{
+  "name": "Prepare an invalid-address report | MailTester Ninja",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Start",
+      "id": "ba116aa7-ec41-d882-9399-82a58fa0fc0d",
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {},
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "name": "Edit sample input",
+      "id": "3c6fc25e-3618-a9a2-d743-08fa8ab9d6e7",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const items = [\n  {\n    \"email\": \"alex@example.org\"\n  },\n  {\n    \"email\": \"alex@example.org\"\n  },\n  {\n    \"email\": \"team@example.org\"\n  }\n];\nreturn (items).map(json=>({json}));"
+      },
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "name": "Verify addresses",
+      "id": "31e17c91-2048-3fd7-c5a6-b92c4f3e6c4c",
+      "type": "n8n-nodes-mailtester-ninja.mailTesterNinja",
+      "parameters": {
+        "operation": "verify",
+        "email": "={{ $json.email }}"
+      },
+      "typeVersion": 1,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "name": "Prepare output",
+      "id": "cf106c36-9e34-e820-18cc-550ff5cbeb30",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const rows=$input.all().map(x=>x.json);\nreturn rows.map(r=>r.code==='ko'?{email:r.email,reason:r.message,action:'inspect'}:null).filter(Boolean).map(json=>({json}));"
+      },
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "id": "f1234d75-178d-892a-133a-410355a5a990",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        0
+      ],
+      "parameters": {
+        "width": 960,
+        "height": 245,
+        "content": "## Prepare an invalid-address report\nExport rejections for review without deleting contacts.\n\n1. Install n8n-nodes-mailtester-ninja and select your MailTester Ninja credential. Never paste a key into this workflow.\n2. Replace fictional entries in Edit sample input with permitted test data.\n3. Run manually and inspect the output. Free tokens allow one check every 30 seconds. Batch checks use quota. n8n may retain execution data. [Guide](https://mailtester.ninja/integrations/n8n/)"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Edit sample input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit sample input": {
+      "main": [
+        [
+          {
+            "node": "Verify addresses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify addresses": {
+      "main": [
+        [
+          {
+            "node": "Prepare output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

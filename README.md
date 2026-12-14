@@ -54,10 +54,27 @@ The node paces its requests to stay within your key's rate, so you do not need *
 
 ## Example workflows
 
-Two ready-to-import workflows are in [`examples/`](examples/). In n8n, open **Workflows > Import from File**, then select your **MailTester Ninja API** credential in the MailTester Ninja node.
+Two starter workflows and ten single-purpose recipes are in [`examples/`](examples/). In n8n, open **Workflows > Import from File**, then select your **MailTester Ninja API** credential in the MailTester Ninja node.
 
 - [`verify-new-signups.json`](examples/verify-new-signups.json): a webhook receives a sign-up, **Verify** checks the address, and an **If** node sends valid addresses (`code` = `ok`) to your CRM and the others to review.
 - [`find-work-email.json`](examples/find-work-email.json): a lead with first name, last name and company domain goes through **Find**, and an **If** node on `found` routes it to your outreach tool (paid key).
+
+### Ten manual workflows
+
+[Setup and downloads](https://mailtester.ninja/integrations/n8n/#templates). Import a JSON file in n8n, select your MailTester Ninja credential and replace the example data in **Edit sample input**. Each workflow stops at its output. It does not update a contact or send a message. Review your n8n execution retention settings before using personal data. Checks count against your quota. A free token permits one verification every 30 seconds.
+
+| Workflow | Output |
+| --- | --- |
+| [Classify a new signup](examples/recipes/signup.json) | Return a review decision without making a signup or sending mail. |
+| [Deduplicate a mailing list](examples/recipes/deduplicate.json) | Trim whitespace and remove exact duplicates before verification. |
+| [Build a catch-all review queue](examples/recipes/review.json) | Keep only inconclusive results and include the provider response. |
+| [Prepare an invalid-address report](examples/recipes/invalid.json) | Export rejections for review without deleting contacts. |
+| [Prepare CRM validation fields](examples/recipes/crm.json) | Map each result to email, status, reason and a UTC check date. |
+| [Summarize list quality](examples/recipes/summary.json) | Count each verdict and calculate the share of accepted recipients. |
+| [Group results by recipient domain](examples/recipes/domains.json) | Count verdicts per recipient domain without including addresses in the final output. |
+| [Prepare an accepted-address export](examples/recipes/accepted.json) | Return unique accepted addresses only. Check consent separately before sending. |
+| [Review work email matches](examples/recipes/finder.json) | Separate confirmed matches from guesses and missing results. Paid Finder access required. |
+| [Measure Finder usage](examples/recipes/finder-cost.json) | Report the number of patterns tested per domain. Paid Finder access required. |
 
 ## Compatibility
 

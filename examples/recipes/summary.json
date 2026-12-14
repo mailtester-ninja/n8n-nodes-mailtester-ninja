@@ -1,0 +1,110 @@
+{
+  "name": "Summarize list quality | MailTester Ninja",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Start",
+      "id": "4b2218df-7225-db7c-aa7c-3499348ac118",
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {},
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "name": "Edit sample input",
+      "id": "12925bf9-fe5b-af7d-e567-24401eae6f56",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const items = [\n  {\n    \"email\": \"alex@example.org\"\n  },\n  {\n    \"email\": \"alex@example.org\"\n  },\n  {\n    \"email\": \"team@example.org\"\n  }\n];\nreturn (items).map(json=>({json}));"
+      },
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "name": "Verify addresses",
+      "id": "df198fc8-332b-4936-e1e9-9b5b8e425f17",
+      "type": "n8n-nodes-mailtester-ninja.mailTesterNinja",
+      "parameters": {
+        "operation": "verify",
+        "email": "={{ $json.email }}"
+      },
+      "typeVersion": 1,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "name": "Prepare output",
+      "id": "f1af0805-f2cf-8881-4a04-4ddd6bb82bf8",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const rows=$input.all().map(x=>x.json);\nconst groups=new Map();\nfor(const r of rows){const key='all';const v=groups.get(key)||{group:key,total:0,ok:0,ko:0,mb:0,other:0};v.total++;v[[\"ok\",\"ko\",\"mb\"].includes(r.code)?r.code:\"other\"]++;groups.set(key,v);}\nreturn [...groups.values()].map(v=>({json:{...v,accepted_pct:Math.round(1000*v.ok/v.total)/10}}));"
+      },
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "id": "761b7ad8-ad43-9b28-55fc-bb611331c646",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        0
+      ],
+      "parameters": {
+        "width": 960,
+        "height": 245,
+        "content": "## Summarize list quality\nCount each verdict and calculate the share of accepted recipients.\n\n1. Install n8n-nodes-mailtester-ninja and select your MailTester Ninja credential. Never paste a key into this workflow.\n2. Replace fictional entries in Edit sample input with permitted test data.\n3. Run manually and inspect the output. Free tokens allow one check every 30 seconds. Batch checks use quota. n8n may retain execution data. [Guide](https://mailtester.ninja/integrations/n8n/)"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Edit sample input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit sample input": {
+      "main": [
+        [
+          {
+            "node": "Verify addresses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify addresses": {
+      "main": [
+        [
+          {
+            "node": "Prepare output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

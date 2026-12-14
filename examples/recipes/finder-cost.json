@@ -1,0 +1,112 @@
+{
+  "name": "Measure Finder usage | MailTester Ninja",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Start",
+      "id": "b7b081fb-9ff1-9a2c-eedc-b36c25677ac4",
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {},
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "name": "Edit sample input",
+      "id": "daa5404e-d94f-cbee-3059-0ca81e56b347",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const items = [\n  {\n    \"firstName\": \"Alex\",\n    \"lastName\": \"Example\",\n    \"domain\": \"example.org\"\n  }\n];\nreturn (items).map(json=>({json}));"
+      },
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "name": "Find email",
+      "id": "5fa68a5f-fb96-9e3b-59d2-83c5f22c86f1",
+      "type": "n8n-nodes-mailtester-ninja.mailTesterNinja",
+      "parameters": {
+        "operation": "find",
+        "firstName": "={{ $json.firstName }}",
+        "lastName": "={{ $json.lastName }}",
+        "domain": "={{ $json.domain }}"
+      },
+      "typeVersion": 1,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "name": "Prepare output",
+      "id": "534c8744-9fb7-086e-3029-57407f9b1457",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const rows=$input.all().map(x=>x.json);\nreturn rows.map(r=>({domain:r.domain,patterns:r.tried,found:!!r.found})).filter(Boolean).map(json=>({json}));"
+      },
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "id": "4e56259b-9d85-370d-48ff-867db199147e",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        0
+      ],
+      "parameters": {
+        "width": 960,
+        "height": 245,
+        "content": "## Measure Finder usage\nReport the number of patterns tested per domain. Paid Finder access required.\n\n1. Install n8n-nodes-mailtester-ninja and select your MailTester Ninja credential. Never paste a key into this workflow.\n2. Replace fictional entries in Edit sample input with permitted test data.\n3. Run manually and inspect the output. Finder requires a paid key. n8n may retain execution data. [Guide](https://mailtester.ninja/integrations/n8n/)"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Edit sample input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit sample input": {
+      "main": [
+        [
+          {
+            "node": "Find email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find email": {
+      "main": [
+        [
+          {
+            "node": "Prepare output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

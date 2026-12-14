@@ -1,0 +1,110 @@
+{
+  "name": "Build a catch-all review queue | MailTester Ninja",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Start",
+      "id": "45925194-51e7-3ca3-eb5a-341f3cec5841",
+      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {},
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "name": "Edit sample input",
+      "id": "43c767e0-10f5-cfe2-7e0b-f3e52b457703",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const items = [\n  {\n    \"email\": \"alex@example.org\"\n  },\n  {\n    \"email\": \"alex@example.org\"\n  },\n  {\n    \"email\": \"team@example.org\"\n  }\n];\nreturn (items).map(json=>({json}));"
+      },
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "name": "Verify addresses",
+      "id": "22a25dd3-ef59-9242-8ae1-74c62705441c",
+      "type": "n8n-nodes-mailtester-ninja.mailTesterNinja",
+      "parameters": {
+        "operation": "verify",
+        "email": "={{ $json.email }}"
+      },
+      "typeVersion": 1,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "name": "Prepare output",
+      "id": "6abb541e-4c6c-0ced-d354-60e167f62224",
+      "type": "n8n-nodes-base.code",
+      "parameters": {
+        "jsCode": "const rows=$input.all().map(x=>x.json);\nreturn rows.map(r=>r.code==='mb'?{email:r.email,reason:r.message}:null).filter(Boolean).map(json=>({json}));"
+      },
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "id": "c97ace4c-8fef-2cee-8fa0-f3c9f52aab18",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        0
+      ],
+      "parameters": {
+        "width": 960,
+        "height": 245,
+        "content": "## Build a catch-all review queue\nKeep only inconclusive results and include the provider response.\n\n1. Install n8n-nodes-mailtester-ninja and select your MailTester Ninja credential. Never paste a key into this workflow.\n2. Replace fictional entries in Edit sample input with permitted test data.\n3. Run manually and inspect the output. Free tokens allow one check every 30 seconds. Batch checks use quota. n8n may retain execution data. [Guide](https://mailtester.ninja/integrations/n8n/)"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Edit sample input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit sample input": {
+      "main": [
+        [
+          {
+            "node": "Verify addresses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify addresses": {
+      "main": [
+        [
+          {
+            "node": "Prepare output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
